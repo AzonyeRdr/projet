@@ -1,6 +1,5 @@
 package com.Am.demo.controller;
 
-import com.Am.demo.model.Role;
 import com.Am.demo.model.Utilisateur;
 import com.Am.demo.service.auth.Authservice;
 import com.Am.demo.service.patient.Patientservice;
@@ -39,48 +38,52 @@ public class AuthController {
     }
 
     @URLAnnotation(value = "/auth/login", httpMethod = HTTPMethod.POST)
-    public ModelView login(@Param("id") int id,
+    public ModelView login(@Param("email") String email, @Param("password") String password,
             DatabaseManager dm, HttpServletRequest request) throws Exception {
-        if (id <= 0) {
-            return loginForm(dm, request).add("error", "Saisissez un identifiant valide.");
-        }
-        Utilisateur utilisateur = authservice.login(dm, id);
+        Utilisateur utilisateur = authservice.authenticate(dm, email, password);
         if (utilisateur == null) {
-            return loginForm(dm, request).add("error", "Identifiant introuvable.").add("id", id);
+            return loginForm(dm, request).add("error", "Email ou mot de passe incorrect.").add("email", email);
         }
-        request.getSession(true).setAttribute("utilisateur", utilisateur);
+        HttpSession session = request.getSession(true);
+        session.setAttribute("utilisateur", utilisateur);
+        session.setAttribute("email", utilisateur.getEmail());
+        session.setAttribute("role", utilisateur.getRole().getLibelle());
         return profileView(dm, utilisateur);
     }
 
     @URLAnnotation(value = "/auth/register", httpMethod = HTTPMethod.GET)
     public ModelView registerForm(DatabaseManager dm) throws Exception {
-        return new ModelView("auth/register.jsp").add("roles", authservice.listRoles(dm));
+        return new ModelView("auth/register.jsp");
     }
 
     @URLAnnotation(value = "/auth/register", httpMethod = HTTPMethod.POST)
     public ModelView register(@Param("utilisateur") Utilisateur utilisateur,
-            @Param("idRole") int idRole, DatabaseManager dm, HttpServletRequest request) throws Exception {
+            @Param("email") String email, @Param("password") String password,
+            DatabaseManager dm, HttpServletRequest request) throws Exception {
         String nom = utilisateur == null ? null : utilisateur.getNom();
         String prenom = utilisateur == null ? null : utilisateur.getPrenom();
-        if (nom == null || nom.isBlank() || prenom == null || prenom.isBlank()) {
+        if (nom == null || nom.isBlank() || prenom == null || prenom.isBlank()
+                || email == null || !email.matches("(?i)^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
+                || password == null || password.length() < 8) {
             ModelView view = registerForm(dm);
-            return view.add("error", "Le nom et le prénom sont obligatoires.").add("nom", nom).add("prenom", prenom);
+            return view.add("error", "Saisissez un nom, un prénom, un email valide et un mot de passe d'au moins 8 caractères.")
+                    .add("nom", nom).add("prenom", prenom).add("email", email);
         }
-        Role role = null;
-        for (Role candidate : authservice.listRoles(dm)) {
-            if (candidate.getId() == idRole)
-                role = candidate;
-        }
-        if (role == null) {
-            ModelView view = registerForm(dm);
-            return view.add("error", "Choisissez un rôle valide.").add("nom", nom).add("prenom", prenom);
+        utilisateur.setEmail(email);
+        var role = authservice.listRoles(dm).stream()
+                .filter(candidate -> "patient".equalsIgnoreCase(candidate.getLibelle()))
+                .findFirst().orElseThrow(() -> new IllegalStateException("Le rôle patient est introuvable."));
+        utilisateur.setRole(role);
+        if (authservice.emailExists(dm, email)) {
+            return registerForm(dm).add("error", "Cette adresse email est déjà utilisée.")
+                    .add("nom", nom).add("prenom", prenom).add("email", email);
         }
         utilisateur.setNom(nom.trim());
         utilisateur.setPrenom(prenom.trim());
         utilisateur.setRole(role);
-        authservice.signIn(dm, utilisateur);
+        authservice.register(dm, utilisateur, password);
         request.getSession(true).setAttribute("registrationMessage",
-                "Compte créé. Votre identifiant est " + utilisateur.getId() + ".");
+                "Compte créé. Vous pouvez vous connecter avec votre adresse email.");
         return loginForm(dm, request);
     }
 
@@ -101,17 +104,33 @@ public class AuthController {
 
     @URLAnnotation(value = "/auth/profile/edit", httpMethod = HTTPMethod.POST)
     public ModelView updateProfile(@Param("nom") String nom, @Param("prenom") String prenom,
+            @Param("email") String email, @Param("password") String password,
             HttpServletRequest request, DatabaseManager dm) throws Exception {
         Utilisateur utilisateur = currentUser(request);
         if (utilisateur == null)
             return loginForm(dm, request);
-        if (nom == null || nom.isBlank() || prenom == null || prenom.isBlank()) {
+        if (nom == null || nom.isBlank() || prenom == null || prenom.isBlank()
+                || email == null || !email.matches("(?i)^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
             return new ModelView("auth/edit-profile.jsp").add("utilisateur", utilisateur)
-                    .add("error", "Le nom et le prénom sont obligatoires.").add("nom", nom).add("prenom", prenom);
+                    .add("error", "Le nom, le prénom et un email valide sont obligatoires.")
+                    .add("nom", nom).add("prenom", prenom).add("email", email);
+        }
+        if (password != null && !password.isBlank() && password.length() < 8) {
+            return new ModelView("auth/edit-profile.jsp").add("utilisateur", utilisateur)
+                    .add("error", "Le nouveau mot de passe doit contenir au moins 8 caractères.")
+                    .add("nom", nom).add("prenom", prenom).add("email", email);
+        }
+        if (!email.equalsIgnoreCase(utilisateur.getEmail()) && authservice.emailExists(dm, email)) {
+            return new ModelView("auth/edit-profile.jsp").add("utilisateur", utilisateur)
+                    .add("error", "Cette adresse email est déjà utilisée.")
+                    .add("nom", nom).add("prenom", prenom).add("email", email);
         }
         utilisateur.setNom(nom.trim());
         utilisateur.setPrenom(prenom.trim());
-        authservice.update(dm, utilisateur);
+        utilisateur.setEmail(email.trim());
+        authservice.updateAccount(dm, utilisateur, password);
+        request.getSession(true).setAttribute("email", utilisateur.getEmail());
+        request.getSession(true).setAttribute("utilisateur", utilisateur);
         return profileView(dm, utilisateur);
     }
 

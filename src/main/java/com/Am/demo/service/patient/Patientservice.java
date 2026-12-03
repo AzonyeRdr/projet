@@ -112,6 +112,47 @@ public class Patientservice {
         }
     }
 
+    public boolean deletePatientAccount(DatabaseManager dm, int idUtilisateur) throws SQLException {
+        if (dm == null || idUtilisateur <= 0) {
+            throw new IllegalArgumentException("La base et l'identifiant utilisateur sont obligatoires");
+        }
+
+        String deletePatient = "DELETE FROM patient WHERE idUtilisateur = ? "
+                + "AND EXISTS (SELECT 1 FROM utilisateur u JOIN role r ON r.id = u.idRole "
+                + "WHERE u.id = patient.idUtilisateur AND LOWER(r.libelle) = 'patient')";
+        String deleteUtilisateur = "DELETE FROM utilisateur WHERE id = ? "
+                + "AND idRole = (SELECT id FROM role WHERE LOWER(libelle) = 'patient')";
+
+        try (Connection connection = dm.getConnection()) {
+            boolean previousAutoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            try {
+                try (PreparedStatement statement = connection.prepareStatement(deletePatient)) {
+                    statement.setInt(1, idUtilisateur);
+                    statement.executeUpdate();
+                }
+
+                int deleted;
+                try (PreparedStatement statement = connection.prepareStatement(deleteUtilisateur)) {
+                    statement.setInt(1, idUtilisateur);
+                    deleted = statement.executeUpdate();
+                }
+
+                if (deleted == 0) {
+                    connection.rollback();
+                    return false;
+                }
+                connection.commit();
+                return true;
+            } catch (SQLException exception) {
+                connection.rollback();
+                throw exception;
+            } finally {
+                connection.setAutoCommit(previousAutoCommit);
+            }
+        }
+    }
+
     public Patient getData(DatabaseManager dm, String idVital) throws Exception {
         if (dm == null || idVital == null || idVital.isBlank()) {
             throw new IllegalArgumentException("La base et l'identifiant du patient sont obligatoires");
