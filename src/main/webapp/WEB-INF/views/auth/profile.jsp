@@ -19,7 +19,7 @@
 		<main class="container">
 			<span class="badge">ESPACE PERSONNEL</span>
 			<h1>Bonjour ${utilisateur.prenom} ${utilisateur.nom}</h1>
-			<p class="lead">${utilisateur.role.libelle} &middot; Identifiant ${utilisateur.id}</p>
+			<p class="lead">${utilisateur.role.libelle} &middot; ${utilisateur.email}</p>
 			<c:if test="${isPatient}">
 				<section class="detail-card">
 					<div class="section-heading">
@@ -138,9 +138,9 @@
 														<c:otherwise>${p.idVital}</c:otherwise>
 													</c:choose>
 												</td>
-												<td class="actions">
-													<a class="text-link" href="${pageContext.request.contextPath}/patients/edit?idUtilisateur=${p.idUtilisateur}">Modifier</a>
-													<form action="${pageContext.request.contextPath}/patients/delete" method="post">
+								<td class="patient-actions">
+									<a class="button-link secondary" href="${pageContext.request.contextPath}/patients/edit?idUtilisateur=${p.idUtilisateur}">Modifier</a>
+									<form action="${pageContext.request.contextPath}/patients/delete" method="post">
 														<input name="idUtilisateur" type="hidden" value="${p.idUtilisateur}"/>
 														<button class="button-link secondary" type="submit">Supprimer</button>
 													</form>

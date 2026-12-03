@@ -23,16 +23,11 @@
 					<input id="prenom" maxlength="50" name="utilisateur.prenom" required="" type="text" value="${prenom}"/>
 					<label for="nom">Nom</label>
 					<input id="nom" maxlength="50" name="utilisateur.nom" required="" type="text" value="${nom}"/>
-					<fieldset>
-						<legend>Choisissez votre r&ocirc;le</legend>
-						<c:forEach items="${roles}" var="role">
-							<label class="role-choice">
-								<input name="idRole" required="" type="radio" value="${role.id}"/>
-								<span>${role.libelle}</span>
-							</label>
-						</c:forEach>
-					</fieldset>
-					<button type="submit">Cr&eacute;er mon compte</button>
+					<label for="email">Email</label>
+					<input id="email" autocomplete="email" maxlength="254" name="email" required="" type="email" value="${email}"/>
+					<label for="password">Mot de passe (8 caract&egrave;res minimum)</label>
+					<input id="password" autocomplete="new-password" minlength="8" name="password" required="" type="password"/>
+					<button type="submit">Cr&eacute;er mon compte patient</button>
 				</form>
 				<p class="form-foot">
 					D&eacute;j&agrave; inscrit ?

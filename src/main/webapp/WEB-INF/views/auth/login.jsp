@@ -14,7 +14,7 @@
 			<section class="form-card">
 				<span class="badge">ESPACE SANT&Eacute;</span>
 				<h1>Bon retour.</h1>
-				<p class="lead">Connectez-vous avec votre identifiant.</p>
+				<p class="lead">Connectez-vous avec votre email.</p>
 				<c:if test="${not empty error}">
 					<p class="alert" role="alert">${error}</p>
 				</c:if>
@@ -22,8 +22,10 @@
 					<p class="success">${message}</p>
 				</c:if>
 				<form action="${pageContext.request.contextPath}/auth/login" method="post">
-					<label for="id">Identifiant</label>
-					<input id="id" min="1" name="id" required="" type="number" value="${id}"/>
+					<label for="email">Email</label>
+					<input id="email" autocomplete="email" name="email" required="" type="email" value="${email}"/>
+					<label for="password">Mot de passe</label>
+					<input id="password" autocomplete="current-password" name="password" required="" type="password"/>
 					<button type="submit">Se connecter</button>
 				</form>
 				<p class="form-foot">

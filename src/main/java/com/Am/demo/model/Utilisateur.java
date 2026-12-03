@@ -3,7 +3,7 @@ package com.Am.demo.model;
 public class Utilisateur {
     int id;
     int idRole;
-    String nom, prenom;
+    String nom, prenom, email, passwordHash;
     Role role;
 
     
@@ -47,6 +47,23 @@ public class Utilisateur {
 
     public void setPrenom(String prenom) {
         this.prenom = prenom;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    /** Colonne persistée; ne jamais afficher cette valeur dans une vue. */
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public Role getRole() {

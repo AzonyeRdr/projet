@@ -27,6 +27,12 @@
 					<label for="nom">Nom</label>
 					<input id="nom" maxlength="50" name="nom" required="" type="text"
 						value="${empty nom ? patientUser.nom : nom}"/>
+					<label for="email">Email</label>
+					<input id="email" autocomplete="email" maxlength="254" name="email" required="" type="email"
+						value="${empty email ? patientUser.email : email}"/>
+					<label for="password">Mot de passe</label>
+					<input id="password" autocomplete="new-password" minlength="8" name="password" type="password" <c:if test="${patientUser.id == 0}">required=""</c:if>/>
+					<c:if test="${patientUser.id > 0}"><small>Laissez vide pour conserver le mot de passe actuel.</small></c:if>
 					<button type="submit">Enregistrer</button>
 				</form>
 			</section>

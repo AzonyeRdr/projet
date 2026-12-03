@@ -51,18 +51,25 @@ public class PatientController {
 
     @URLAnnotation(value = "/patients/create", httpMethod = HTTPMethod.POST)
     public ModelView createPatientAccount(@Param("nom") String nom, @Param("prenom") String prenom,
+            @Param("email") String email, @Param("password") String password,
             HttpServletRequest request, DatabaseManager dm) throws Exception {
         Utilisateur connectedUser = currentUser(request);
         if (!isDoctor(connectedUser)) {
             return new ModelView("auth/login.jsp");
         }
-        if (isBlank(nom) || isBlank(prenom)) {
+        if (isBlank(nom) || isBlank(prenom) || !validEmail(email) || isBlank(password) || password.length() < 8) {
             return new ModelView("patient/user-form.jsp")
                     .add("utilisateur", connectedUser)
-                    .add("patientUser", new Utilisateur(isBlank(nom) ? "" : nom.trim(),
-                            isBlank(prenom) ? "" : prenom.trim()))
+                    .add("patientUser", accountDraft(nom, prenom, email))
                     .add("formAction", request.getContextPath() + "/patients/create")
-                    .add("error", "Le nom et le prénom sont obligatoires.");
+                    .add("email", email)
+                    .add("error", "Nom, prénom, email valide et mot de passe d'au moins 8 caractères requis.");
+        }
+        if (authservice.emailExists(dm, email)) {
+            return new ModelView("patient/user-form.jsp").add("utilisateur", connectedUser)
+                    .add("patientUser", accountDraft(nom, prenom, email))
+                    .add("email", email).add("formAction", request.getContextPath() + "/patients/create")
+                    .add("error", "Cette adresse email est déjà utilisée.");
         }
 
         var roles = authservice.listRoles(dm);
@@ -71,8 +78,9 @@ public class PatientController {
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Le rôle patient est introuvable."));
         Utilisateur patient = new Utilisateur(nom.trim(), prenom.trim());
+        patient.setEmail(email);
         patient.setRole(patientRole);
-        authservice.signIn(dm, patient);
+        authservice.register(dm, patient, password);
         return patientsView(dm, connectedUser, null, null)
                 .add("message", "Le compte patient a été créé.");
     }
@@ -99,6 +107,7 @@ public class PatientController {
     @URLAnnotation(value = "/patients/edit", httpMethod = HTTPMethod.POST)
     public ModelView editPatientAccount(@Param("idUtilisateur") int idUtilisateur,
             @Param("nom") String nom, @Param("prenom") String prenom,
+            @Param("email") String email, @Param("password") String password,
             HttpServletRequest request, DatabaseManager dm) throws Exception {
         Utilisateur connectedUser = currentUser(request);
         if (!isDoctor(connectedUser)) {
@@ -110,19 +119,27 @@ public class PatientController {
             return patientsView(dm, connectedUser, null, null)
                     .add("error", "Patient introuvable.");
         }
-        if (isBlank(nom) || isBlank(prenom)) {
+        if (isBlank(nom) || isBlank(prenom) || !validEmail(email)
+                || (!isBlank(password) && password.length() < 8)) {
             return new ModelView("patient/user-form.jsp")
                     .add("utilisateur", connectedUser)
                     .add("patientUser", patient)
                     .add("formAction", request.getContextPath() + "/patients/edit")
-                    .add("error", "Le nom et le prénom sont obligatoires.")
+                    .add("error", "Nom, prénom et email valide requis; un nouveau mot de passe doit contenir 8 caractères.")
                     .add("nom", nom)
-                    .add("prenom", prenom);
+                    .add("prenom", prenom).add("email", email);
+        }
+        if (!email.equalsIgnoreCase(patient.getEmail()) && authservice.emailExists(dm, email)) {
+            return new ModelView("patient/user-form.jsp").add("utilisateur", connectedUser)
+                    .add("patientUser", patient).add("email", email)
+                    .add("formAction", request.getContextPath() + "/patients/edit")
+                    .add("error", "Cette adresse email est déjà utilisée.");
         }
 
         patient.setNom(nom.trim());
         patient.setPrenom(prenom.trim());
-        authservice.update(dm, patient);
+        patient.setEmail(email.trim());
+        authservice.updateAccount(dm, patient, password);
         return patientsView(dm, connectedUser, null, null)
                 .add("message", "Le compte patient a été mis à jour.");
     }
@@ -135,7 +152,7 @@ public class PatientController {
             return new ModelView("auth/login.jsp");
         }
 
-        boolean deleted = patientservice.deletePatientAccount(dm, idUtilisateur);
+        boolean deleted = authservice.deleteAccount(dm, idUtilisateur);
         return patientsView(dm, connectedUser, null, null)
                 .add(deleted ? "message" : "error",
                         deleted ? "Le compte patient a été supprimé." : "Patient introuvable.");
@@ -259,6 +276,16 @@ public class PatientController {
     private boolean isPatient(Utilisateur utilisateur) {
         return utilisateur != null && utilisateur.getRole() != null
                 && "patient".equalsIgnoreCase(utilisateur.getRole().getLibelle());
+    }
+
+    private boolean validEmail(String email) {
+        return email != null && email.matches("(?i)^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    }
+
+    private Utilisateur accountDraft(String nom, String prenom, String email) {
+        Utilisateur draft = new Utilisateur(isBlank(nom) ? "" : nom.trim(), isBlank(prenom) ? "" : prenom.trim());
+        draft.setEmail(email);
+        return draft;
     }
 
     private boolean isBlank(String value) {
