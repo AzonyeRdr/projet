@@ -199,6 +199,28 @@ button:hover{
 	font-size:.84rem;
 	line-height:1.2;
 }
+.patient-qr-card{
+	display:flex;
+	align-items:center;
+	justify-content:space-between;
+	gap:24px;
+}
+.patient-qr-card h2{
+	margin-bottom:8px;
+}
+.patient-qr-card p{
+	color:#807775;
+	margin:0;
+}
+.patient-qr-card img{
+	display:block;
+	width:190px;
+	height:190px;
+	padding:8px;
+	border:1px solid #edd9db;
+	border-radius:12px;
+	background:white;
+}
 .patient-actions button{
 	width:auto;
 	margin:0;
@@ -215,6 +237,10 @@ button:hover{
 }
 
 @media(max-width:600px){
+	.patient-qr-card{
+		align-items:flex-start;
+		flex-direction:column;
+	}
 	.form-card form > input:not([type="hidden"]),
 	.form-card form > select,
 	.form-card form > textarea{

@@ -1,23 +1,22 @@
-# Maven build output
-/target/
 
-# IDE and editor metadata
+/target/
+/patient-qrcodes/
+/patient-qr-generator/target/
+/admin-classpath.txt
+
 .idea/
 .vscode/
 *.iml
 *.swp
 *.swo
 
-# Local environment and secrets
 .env
 .env.*
 !.env.example
 
-# Logs and temporary files
 *.log
 *.tmp
 *.bak
 
-# OS metadata
 .DS_Store
 Thumbs.db

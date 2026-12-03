@@ -58,6 +58,19 @@
 						</c:otherwise>
 					</c:choose>
 				</section>
+				<section class="detail-card patient-qr-card">
+					<div>
+						<span class="eyebrow">ACC&Egrave;S RAPIDE</span>
+						<h2>QR code du patient</h2>
+						<p>Scannez ce code pour consulter les informations de ce patient.</p>
+					</div>
+					<c:choose>
+						<c:when test="${not empty patientQrUrl}">
+							<img src="${patientQrUrl}" alt="QR code du patient ${patientDetail.idUtilisateur}" width="190" height="190"/>
+						</c:when>
+						<c:otherwise><p>QR code indisponible pour le moment.</p></c:otherwise>
+					</c:choose>
+				</section>
 			</c:if>
 		</main>
 	</body>
