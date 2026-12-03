@@ -1,6 +1,9 @@
 package com.Am.demo.controller;
 
 import java.sql.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 import com.Am.demo.model.Utilisateur;
 import com.Am.demo.model.Patient;
@@ -9,6 +12,7 @@ import com.Am.demo.service.auth.Authservice;
 import com.Am.demo.service.patient.Patientservice;
 import jakarta.servlet.http.HttpServletRequest;
 import mg.nathafw.annotation.MyController;
+import mg.nathafw.annotation.APIAnnotation;
 import mg.nathafw.annotation.Param;
 import mg.nathafw.annotation.URLAnnotation;
 import mg.nathafw.database.DatabaseManager;
@@ -19,6 +23,35 @@ import mg.nathafw.util.ModelView;
 public class PatientController {
     private final Patientservice patientservice = new Patientservice();
     private final Authservice authservice = new Authservice();
+
+    /** API consommée par le générateur autonome de QR codes. */
+    @APIAnnotation(value = "/api/patients", httpMethod = HTTPMethod.GET)
+    public List<Map<String, Object>> getAllPatientsApi(DatabaseManager dm) throws Exception {
+        return patientservice.listPatients(dm).stream()
+                .map(patient -> Map.<String, Object>of("idUtilisateur", patient.getIdUtilisateur()))
+                .toList();
+    }
+
+    /** API de consultation des informations patient visée par le QR code. */
+    @APIAnnotation(value = "/api/patient", httpMethod = HTTPMethod.GET)
+    public Map<String, Object> findPatientByIdApi(@Param("idUtilisateur") int idUtilisateur,
+            DatabaseManager dm) throws Exception {
+        PatientDTO patient = patientservice.getPatientDetail(dm, idUtilisateur);
+        if (patient == null) {
+            return Map.of("error", "Patient introuvable");
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("idUtilisateur", patient.getIdUtilisateur());
+        result.put("nom", patient.getNom());
+        result.put("prenom", patient.getPrenom());
+        result.put("role", patient.getRole());
+        result.put("idVital", patient.getIdVital());
+        result.put("dateNaissance", patient.getDateNaissance() == null ? null : patient.getDateNaissance().toString());
+        result.put("lieuNaissance", patient.getLieuNaissance());
+        result.put("genre", patient.getGenre());
+        result.put("marie", patient.getMarie());
+        return result;
+    }
 
     /** Ajoute au profil la liste des dossiers destinés aux rôles de gestion. */
     @URLAnnotation(value = "/patients", httpMethod = HTTPMethod.GET)
@@ -176,7 +209,9 @@ public class PatientController {
         }
         return new ModelView("patient/detail.jsp")
                 .add("utilisateur", connectedUser)
-                .add("patientDetail", detail);
+                .add("patientDetail", detail)
+                .add("patientQrUrl", com.Am.demo.util.PatientQrUrl.build(
+                        qrCdnBaseUrl(), idUtilisateur));
     }
 
     @URLAnnotation(value = "/patient/profile/edit", httpMethod = HTTPMethod.GET)
@@ -290,5 +325,11 @@ public class PatientController {
 
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
+    }
+
+    private String qrCdnBaseUrl() {
+        String value = System.getProperty("patient.qr.cdnBaseUrl");
+        if (value == null || value.isBlank()) value = System.getenv("PATIENT_QR_CDN_BASE_URL");
+        return value == null || value.isBlank() ? "http://localhost:8081" : value;
     }
 }
