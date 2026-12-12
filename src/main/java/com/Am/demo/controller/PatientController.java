@@ -5,14 +5,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.Am.demo.model.Utilisateur;
 import com.Am.demo.model.Patient;
 import com.Am.demo.model.PatientDTO;
+import com.Am.demo.model.Utilisateur;
 import com.Am.demo.service.auth.Authservice;
 import com.Am.demo.service.patient.Patientservice;
+
 import jakarta.servlet.http.HttpServletRequest;
-import mg.nathafw.annotation.MyController;
 import mg.nathafw.annotation.APIAnnotation;
+import mg.nathafw.annotation.MyController;
 import mg.nathafw.annotation.Param;
 import mg.nathafw.annotation.URLAnnotation;
 import mg.nathafw.database.DatabaseManager;

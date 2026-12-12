@@ -221,6 +221,17 @@ button:hover{
 	border-radius:12px;
 	background:white;
 }
+
+.broker-card{max-width:680px;margin-top:46px;padding:22px 24px;border:1px solid #edd9db;border-radius:16px;background:rgba(255,255,255,.9);box-shadow:0 14px 38px rgba(142,24,35,.08)}
+.broker-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.broker-heading h2{margin:7px 0 0;font:700 1.35rem Manrope,sans-serif}
+.broker-status{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:999px;background:#f1fbf3;color:#237444;font-size:.82rem;font-weight:700}
+.broker-status span{width:8px;height:8px;border-radius:50%;background:#35a853}
+.broker-description{margin:12px 0;color:#807775;font-size:.91rem;line-height:1.5}
+.broker-messages{list-style:none;margin:0;padding:0}
+.broker-messages li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f1e7e5;font-size:.92rem}
+.broker-topic{padding:4px 8px;border-radius:6px;background:#fdebec;color:#b91c2b;font-size:.75rem;font-weight:700}
+@media(max-width:600px){.broker-card{padding:18px}.broker-heading{align-items:flex-start;flex-direction:column}}
 .patient-actions button{
 	width:auto;
 	margin:0;

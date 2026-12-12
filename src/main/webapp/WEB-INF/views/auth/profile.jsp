@@ -65,6 +65,13 @@
 										</c:choose>
 									</strong>
 								</p>
+
+								<c:choose>
+									<c:when test="${not empty patientQrUrl}">
+										<img src="${patientQrUrl}" alt="QR code du patient ${utilisateur.id}" width="190" height="190"/>
+									</c:when>
+									<c:otherwise><p>QR code indisponible pour le moment.</p></c:otherwise>
+								</c:choose>
 							</div>
 						</c:when>
 						<c:otherwise>
@@ -74,6 +81,7 @@
 					</c:choose>
 				</section>
 				<a class="text-link" href="${pageContext.request.contextPath}/auth/profile/edit">Modifier mon nom et pr&eacute;nom &rarr;</a>
+
 			</c:if>
 			<c:if test="${isStaff}">
 				<section class="detail-card">
@@ -122,14 +130,10 @@
 										<c:forEach items="${patients}" var="p">
 											<tr>
 												<td>
-													<a class="text-link" href="${pageContext.request.contextPath}/patient/detail?idUtilisateur=${p.idUtilisateur}">
-														${p.nom}
-													</a>
+													<a class="text-link" href="${pageContext.request.contextPath}/patient/detail?idUtilisateur=${p.idUtilisateur}">${p.nom}</a>
 												</td>
 												<td>
-													<a class="text-link" href="${pageContext.request.contextPath}/patient/detail?idUtilisateur=${p.idUtilisateur}">
-														${p.prenom}
-													</a>
+													<a class="text-link" href="${pageContext.request.contextPath}/patient/detail?idUtilisateur=${p.idUtilisateur}">${p.prenom}</a>
 												</td>
 												<td>${p.idUtilisateur}</td>
 												<td>
@@ -138,9 +142,9 @@
 														<c:otherwise>${p.idVital}</c:otherwise>
 													</c:choose>
 												</td>
-								<td class="patient-actions">
-									<a class="button-link secondary" href="${pageContext.request.contextPath}/patients/edit?idUtilisateur=${p.idUtilisateur}">Modifier</a>
-									<form action="${pageContext.request.contextPath}/patients/delete" method="post">
+												<td class="patient-actions">
+													<a class="button-link secondary" href="${pageContext.request.contextPath}/patients/edit?idUtilisateur=${p.idUtilisateur}">Modifier</a>
+													<form action="${pageContext.request.contextPath}/patients/delete" method="post">
 														<input name="idUtilisateur" type="hidden" value="${p.idUtilisateur}"/>
 														<button class="button-link secondary" type="submit">Supprimer</button>
 													</form>

@@ -1,4 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!DOCTYPE html>
 <html lang="fr">
  <head>
@@ -31,6 +32,21 @@
      Cr&eacute;er un compte
     </a>
    </div>
+   <section class="broker-card" aria-labelledby="broker-title">
+    <div class="broker-heading">
+     <div>
+      <span class="eyebrow">MESSAGERIE INTERNE</span>
+      <h2 id="broker-title">Message broker</h2>
+     </div>
+     <span class="broker-status"><span></span>${brokerStatus}</span>
+    </div>
+    <p class="broker-description">Broker en mémoire prêt à diffuser les événements de l’application.</p>
+    <ul class="broker-messages">
+     <c:forEach var="message" items="${brokerMessages}">
+      <li><span class="broker-topic">${message.topic()}</span><span>${message.content()}</span></li>
+     </c:forEach>
+    </ul>
+   </section>
   </main>
  </body>
 </html>

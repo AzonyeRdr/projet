@@ -1,6 +1,7 @@
 package com.Am.demo.controller;
 
 import com.Am.demo.model.Utilisateur;
+import com.Am.demo.service.MessageBroker;
 import com.Am.demo.service.auth.Authservice;
 import com.Am.demo.service.patient.Patientservice;
 
@@ -20,7 +21,10 @@ public class AuthController {
 
     @URLAnnotation(value = "/", httpMethod = HTTPMethod.GET)
     public ModelView home() {
-        return new ModelView("home.jsp");
+        MessageBroker broker = MessageBroker.getInstance();
+        return new ModelView("home.jsp")
+                .add("brokerMessages", broker.getRecentMessages())
+                .add("brokerStatus", "Actif");
     }
 
     @URLAnnotation(value = "/auth/login", httpMethod = HTTPMethod.GET)
@@ -66,7 +70,9 @@ public class AuthController {
                 || email == null || !email.matches("(?i)^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
                 || password == null || password.length() < 8) {
             ModelView view = registerForm(dm);
-            return view.add("error", "Saisissez un nom, un prénom, un email valide et un mot de passe d'au moins 8 caractères.")
+            return view
+                    .add("error",
+                            "Saisissez un nom, un prénom, un email valide et un mot de passe d'au moins 8 caractères.")
                     .add("nom", nom).add("prenom", prenom).add("email", email);
         }
         utilisateur.setEmail(email);
@@ -84,6 +90,9 @@ public class AuthController {
         authservice.register(dm, utilisateur, password);
         request.getSession(true).setAttribute("registrationMessage",
                 "Compte créé. Vous pouvez vous connecter avec votre adresse email.");
+        MessageBroker broker = MessageBroker.getInstance();
+        broker.publish("system", "Nouvel utilisateur enregistré : " + utilisateur.getEmail());
+        
         return loginForm(dm, request);
     }
 
@@ -92,6 +101,7 @@ public class AuthController {
         Utilisateur utilisateur = currentUser(request);
         if (utilisateur == null)
             return loginForm(dm, request);
+
         return profileView(dm, utilisateur);
     }
 
@@ -154,12 +164,22 @@ public class AuthController {
                 .add("utilisateur", utilisateur)
                 .add("isPatient", isPatient)
                 .add("isStaff", !isPatient);
+
         if (isPatient) {
-            view.add("patient", authservice.getPatient(dm, utilisateur.getId()));
+            view.add("patient", authservice.getPatient(dm, utilisateur.getId()))
+                    .add("patientQrUrl",
+                            com.Am.demo.util.PatientQrUrl.build(
+                                    qrCdnBaseUrl(), utilisateur.getId()));
         } else {
             view.add("patients", patientservice.listPatients(dm));
         }
         return view;
     }
 
+    private String qrCdnBaseUrl() {
+        String value = System.getProperty("patient.qr.cdnBaseUrl");
+        if (value == null || value.isBlank())
+            value = System.getenv("PATIENT_QR_CDN_BASE_URL");
+        return value == null || value.isBlank() ? "http://localhost:8081" : value;
+    }
 }
