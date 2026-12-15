@@ -71,6 +71,10 @@
 						<c:otherwise><p>QR code indisponible pour le moment.</p></c:otherwise>
 					</c:choose>
 				</section>
+				<p class="actions">
+					<a class="button" href="${pageContext.request.contextPath}/consultations/create?idPatient=${patientDetail.idUtilisateur}">Nouvelle consultation</a>
+					<a class="button secondary" href="${pageContext.request.contextPath}/patient/history?idPatient=${patientDetail.idUtilisateur}">Voir l'historique</a>
+				</p>
 			</c:if>
 		</main>
 	</body>

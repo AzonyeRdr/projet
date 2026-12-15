@@ -40,7 +40,7 @@
      </div>
      <span class="broker-status"><span></span>${brokerStatus}</span>
     </div>
-    <p class="broker-description">Broker en mémoire prêt à diffuser les événements de l’application.</p>
+    <p class="broker-description">RabbitMQ diffuse les événements durables de l’application et déclenche la génération des QR codes.</p>
     <ul class="broker-messages">
      <c:forEach var="message" items="${brokerMessages}">
       <li><span class="broker-topic">${message.topic()}</span><span>${message.content()}</span></li>

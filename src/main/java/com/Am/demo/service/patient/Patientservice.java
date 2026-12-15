@@ -62,9 +62,8 @@ public class Patientservice {
     }
 
     public PatientDTO getPatientDetail(DatabaseManager dm, int idUtilisateur) throws SQLException {
-        if (dm == null || idUtilisateur <= 0) {
-            throw new IllegalArgumentException("La base et l'identifiant utilisateur sont obligatoires");
-        }
+        if (dm == null) throw new IllegalArgumentException("La base de données est obligatoire");
+        if (idUtilisateur <= 0) return null;
 
         String sql = "SELECT u.id AS idUtilisateur, u.nom, u.prenom, r.libelle AS role, "
                 + "p.idVital, p.dateNaissance, p.lieuNaissance, p.genre, p.marie "
@@ -90,6 +89,27 @@ public class Patientservice {
                 detail.setMarie((Boolean) rs.getObject("marie"));
                 return detail;
             }
+        }
+    }
+
+    /** Résout indifféremment un idUtilisateur numérique ou un idVital UUID. */
+    public int resolvePatientId(DatabaseManager dm, String identifier) throws SQLException {
+        if (dm == null || identifier == null || identifier.isBlank()) return 0;
+        String value = identifier.trim();
+        String sql;
+        boolean numeric = value.matches("[1-9][0-9]*");
+        if (numeric) {
+            sql = "SELECT u.id FROM utilisateur u JOIN role r ON r.id=u.idRole "
+                    + "WHERE u.id=? AND LOWER(r.libelle)='patient'";
+        } else {
+            sql = "SELECT p.idUtilisateur FROM patient p JOIN utilisateur u ON u.id=p.idUtilisateur "
+                    + "JOIN role r ON r.id=u.idRole WHERE p.idVital=? AND LOWER(r.libelle)='patient'";
+        }
+        try (Connection connection = dm.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+            if (numeric) statement.setInt(1, Integer.parseInt(value)); else statement.setString(1, value);
+            try (ResultSet rs = statement.executeQuery()) { return rs.next() ? rs.getInt(1) : 0; }
+        } catch (NumberFormatException exception) {
+            return 0;
         }
     }
 

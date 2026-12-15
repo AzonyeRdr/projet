@@ -24,7 +24,7 @@ public class AuthController {
         MessageBroker broker = MessageBroker.getInstance();
         return new ModelView("home.jsp")
                 .add("brokerMessages", broker.getRecentMessages())
-                .add("brokerStatus", "Actif");
+                .add("brokerStatus", broker.isConnected() ? "Connecté" : "En attente");
     }
 
     @URLAnnotation(value = "/auth/login", httpMethod = HTTPMethod.GET)
@@ -90,8 +90,7 @@ public class AuthController {
         authservice.register(dm, utilisateur, password);
         request.getSession(true).setAttribute("registrationMessage",
                 "Compte créé. Vous pouvez vous connecter avec votre adresse email.");
-        MessageBroker broker = MessageBroker.getInstance();
-        broker.publish("system", "Nouvel utilisateur enregistré : " + utilisateur.getEmail());
+        MessageBroker.getInstance().requestPatientQr(utilisateur.getId());
         
         return loginForm(dm, request);
     }

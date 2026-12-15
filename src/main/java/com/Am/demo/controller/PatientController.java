@@ -10,6 +10,7 @@ import com.Am.demo.model.PatientDTO;
 import com.Am.demo.model.Utilisateur;
 import com.Am.demo.service.auth.Authservice;
 import com.Am.demo.service.patient.Patientservice;
+import com.Am.demo.service.MessageBroker;
 
 import jakarta.servlet.http.HttpServletRequest;
 import mg.nathafw.annotation.APIAnnotation;
@@ -35,8 +36,9 @@ public class PatientController {
 
     /** API de consultation des informations patient visée par le QR code. */
     @APIAnnotation(value = "/api/patient", httpMethod = HTTPMethod.GET)
-    public Map<String, Object> findPatientByIdApi(@Param("idUtilisateur") int idUtilisateur,
+    public Map<String, Object> findPatientByIdApi(@Param("idUtilisateur") String patientIdentifier,
             DatabaseManager dm) throws Exception {
+        int idUtilisateur = patientservice.resolvePatientId(dm, patientIdentifier);
         PatientDTO patient = patientservice.getPatientDetail(dm, idUtilisateur);
         if (patient == null) {
             return Map.of("error", "Patient introuvable");
@@ -115,6 +117,7 @@ public class PatientController {
         patient.setEmail(email);
         patient.setRole(patientRole);
         authservice.register(dm, patient, password);
+        MessageBroker.getInstance().requestPatientQr(patient.getId());
         return patientsView(dm, connectedUser, null, null)
                 .add("message", "Le compte patient a été créé.");
     }
